@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.dump
+backups/
+node_modules/
+dist/
+.nyc_output/
+coverage/
+*.tsbuildinfo
+frontend/cypress/screenshots/
+frontend/cypress/videos/

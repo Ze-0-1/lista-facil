@@ -1,0 +1,9 @@
+{
+  "all": true,
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "extension": [".ts", ".tsx"],
+  "lines": 80,
+  "statements": 80,
+  "functions": 80,
+  "branches": 80
+}
