@@ -1,0 +1,92 @@
+@layer theme, base, materialize, components, utilities;
+@import "tailwindcss";
+@import "@materializecss/materialize/dist/css/materialize.min.css" layer(materialize);
+
+@theme {
+  --color-ceub: #43054e;
+}
+
+html {
+  color-scheme: light;
+  font-family: "Open Sans", system-ui, sans-serif;
+  font-size: 100%;
+}
+
+body {
+  background: #f6f2f7;
+  color: #281b2c;
+}
+
+.projeto-destaque {
+  background: linear-gradient(120deg, #43054e, #681369);
+}
+
+.card-panel {
+  --md-sys-color-surface: #fff;
+}
+
+.tarefa-linha {
+  color: inherit;
+  font-size: 1rem;
+}
+
+.tarefa-linha:hover,
+.tarefa-linha:focus-within {
+  background: #f8f1fa;
+}
+
+.tarefa-linha input[type="checkbox"] {
+  --md-sys-color-primary: #650c73;
+  --md-sys-color-on-primary: #fff;
+  --md-sys-color-on-surface-variant: #705876;
+}
+
+.filtro-tarefa {
+  border-color: #b49cba;
+  background-color: #fff;
+  color: #43054e;
+}
+
+.filtro-tarefa[aria-pressed="true"] {
+  border-color: #43054e;
+  background-color: #43054e;
+  color: #fff;
+}
+
+.tarefa-situacao {
+  background: #f4e7f6;
+  color: #5c1966;
+}
+
+.tarefa-situacao[data-situacao="concluida"] {
+  background: #e1f3eb;
+  color: #18543e;
+}
+
+:focus-visible,
+.tarefa-linha input[type="checkbox"]:focus-visible {
+  outline: 3px solid #99005d;
+  outline-offset: 3px;
+}
+
+.atalho-conteudo {
+  position: fixed;
+  z-index: 10;
+  inset: 0.75rem auto auto 1rem;
+  transform: translateY(calc(-100% - 1rem));
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #43054e;
+}
+
+.atalho-conteudo:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-panel,
+  .tarefa-linha input[type="checkbox"] {
+    transition: none;
+  }
+}
