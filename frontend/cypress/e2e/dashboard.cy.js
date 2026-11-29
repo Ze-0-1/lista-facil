@@ -22,6 +22,15 @@ describe('Dashboard Nexo', () => {
         type: 'rule',
         values: ['aria-dialog-name', 'aria-allowed-attr', 'button-name', 'color-contrast', 'label', 'select-name'],
       },
+    }, (violations) => {
+      if (violations.length) {
+        cy.task('logA11yViolations', violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.map((node) => node.html),
+        })));
+      }
     });
     cy.get('#task-title').type('Preparar retrospectiva');
     cy.get('[role="dialog"] form').submit();
@@ -32,6 +41,15 @@ describe('Dashboard Nexo', () => {
     cy.get('body').then(($body) => {
       if ($body.find('.modal-overlay').length) cy.get('.modal-overlay').should('not.be.visible');
     });
-    cy.checkA11y('#main-content');
+    cy.checkA11y('#main-content', {}, (violations) => {
+      if (violations.length) {
+        cy.task('logA11yViolations', violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.map((node) => node.html),
+        })));
+      }
+    });
   });
 });
