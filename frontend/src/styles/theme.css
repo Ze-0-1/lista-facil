@@ -26,6 +26,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .sidenav { z-index: 1000; }
 .sidenav li > a { min-height: 48px; display: flex; align-items: center; color: var(--brand-secondary); }
 .modal { border-radius: 16px; }
+.modal { background-color: #fff !important; color: var(--brand-text); }
+.modal label { color: var(--brand-text) !important; }
+.modal .modal-footer { background-color: #fff !important; }
+.modal .modal-footer button { color: var(--brand-secondary) !important; background-color: #fff !important; }
+.modal .modal-footer button.brand-purple { color: #fff !important; background-color: var(--brand-secondary) !important; }
 .modal-overlay { background: rgba(31, 22, 36, .62); }
 .material-icons { font-size: 20px; vertical-align: middle; }
 .progress { background: #eadfea; height: 8px; border-radius: 999px; }
