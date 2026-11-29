@@ -21,7 +21,7 @@ describe('Dashboard Nexo', () => {
     cy.get('[role="dialog"] form').submit();
     cy.contains('Preparar retrospectiva').should('be.visible');
     cy.get('button').contains('Em andamento').click();
-    cy.get('select').first().select('Concluída');
+    cy.get('select[id^="status-"]').first().select('Concluída');
     cy.checkA11y();
   });
 });
