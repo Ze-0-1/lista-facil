@@ -17,6 +17,7 @@ describe('Dashboard Nexo', () => {
     cy.injectAxe();
     cy.get('[data-cy="open-modal-btn"]').click();
     cy.get('[role="dialog"]').should('be.visible');
+    cy.get('#new-task-modal').should('have.css', 'opacity', '1');
     cy.checkA11y('[role="dialog"]', {
       runOnly: {
         type: 'rule',
