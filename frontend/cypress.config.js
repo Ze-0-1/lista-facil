@@ -8,7 +8,7 @@ export default defineConfig({
     setupNodeEvents(on) {
       on('task', {
         logA11yViolations(violations) {
-          console.log(`axe violations:\n${violations}`);
+          console.log(`axe violations:\n${JSON.stringify(violations, null, 2)}`);
           return null;
         },
       });
