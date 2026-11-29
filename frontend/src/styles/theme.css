@@ -19,6 +19,7 @@
 body { margin: 0; min-width: 320px; background: #fff; color: var(--brand-text); }
 button, input, select { font: inherit; }
 button, a, input, select { min-height: 44px; }
+input::placeholder { color: var(--brand-muted); opacity: 1; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--brand-secondary); outline-offset: 2px; }
 .brand-purple { background: var(--brand-secondary); color: #fff; }
 .brand-purple:hover, .brand-purple:focus { background: var(--brand-secondary-hover); color: #fff; }
