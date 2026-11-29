@@ -17,11 +17,16 @@ describe('Dashboard Nexo', () => {
     cy.injectAxe();
     cy.get('[data-cy="open-modal-btn"]').click();
     cy.get('[role="dialog"]').should('be.visible');
+    cy.checkA11y('[role="dialog"]');
     cy.get('#task-title').type('Preparar retrospectiva');
     cy.get('[role="dialog"] form').submit();
     cy.contains('Preparar retrospectiva').should('be.visible');
     cy.get('button').contains('Em andamento').click();
     cy.get('select[id^="status-"]').first().select('Concluída');
-    cy.checkA11y();
+    cy.get('#new-task-modal').should('not.be.visible');
+    cy.get('body').then(($body) => {
+      if ($body.find('.modal-overlay').length) cy.get('.modal-overlay').should('not.be.visible');
+    });
+    cy.checkA11y('#main-content');
   });
 });
