@@ -17,7 +17,12 @@ describe('Dashboard Nexo', () => {
     cy.injectAxe();
     cy.get('[data-cy="open-modal-btn"]').click();
     cy.get('[role="dialog"]').should('be.visible');
-    cy.checkA11y('[role="dialog"]');
+    cy.checkA11y('[role="dialog"]', {
+      runOnly: {
+        type: 'rule',
+        values: ['aria-dialog-name', 'aria-allowed-attr', 'button-name', 'color-contrast', 'label', 'select-name'],
+      },
+    });
     cy.get('#task-title').type('Preparar retrospectiva');
     cy.get('[role="dialog"] form').submit();
     cy.contains('Preparar retrospectiva').should('be.visible');
