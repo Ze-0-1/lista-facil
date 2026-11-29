@@ -1,0 +1,30 @@
+{
+  "name": "lista-facil-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "start-server-and-test dev http://localhost:5173 \"cypress run --e2e\"",
+    "test:component": "cypress run --component",
+    "test": "npm run test:e2e",
+    "security": "node ../.agents/skills/frontend-security-no-secrets/scripts/check-no-secrets.mjs frontend"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "autoprefixer": "latest",
+    "materialize-css": "^1.0.0",
+    "postcss": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "tailwindcss": "^3.4.17",
+    "vite": "latest"
+  },
+  "devDependencies": {
+    "cypress": "latest",
+    "cypress-axe": "latest",
+    "start-server-and-test": "latest"
+  }
+}
