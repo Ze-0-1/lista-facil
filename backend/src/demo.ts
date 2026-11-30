@@ -30,8 +30,8 @@ async function seed() {
       });
       await db.participacao.upsert({
         where: { usuarioId_projetoId: { usuarioId: usuario.id, projetoId: projeto.id } },
-        update: {},
-        create: { usuarioId: usuario.id, projetoId: projeto.id, papel: 'membro' },
+        update: { papel: 'dono' },
+        create: { usuarioId: usuario.id, projetoId: projeto.id, papel: 'dono' },
       });
       await db.tarefa.upsert({
         where: { id: '22222222-2222-4222-8222-222222222222' },

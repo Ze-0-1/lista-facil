@@ -58,8 +58,9 @@ test('contrato, JWT, CSRF, persistência e isolamento por projeto', async () => 
   assert.equal((await membro('/api/auth/me')).status, 200);
   const projectsResponse = await membro('/api/projetos');
   assert.equal(projectsResponse.status, 200);
-  const [project] = await projectsResponse.json();
-  assert.equal(project.papel, 'membro');
+  const demoId = '11111111-1111-4111-8111-111111111111';
+  const project = (await projectsResponse.json()).find(({ id }) => id === demoId);
+  assert.equal(project?.papel, 'dono');
   const taskList = `/api/projetos/${project.id}/tarefas`;
   assert.equal((await membro(taskList)).status, 200);
 
@@ -90,7 +91,8 @@ test('contrato, JWT, CSRF, persistência e isolamento por projeto', async () => 
 
   const externo = client();
   await login(externo, 'externo@example.test');
-  assert.deepEqual(await (await externo('/api/projetos')).json(), []);
+  const externalProjects = await (await externo('/api/projetos')).json();
+  assert.equal(externalProjects.some(({ id }) => id === project.id), false);
   assert.equal((await externo(taskList)).status, 404);
   const csrfExterno = await csrfFor(externo);
   assert.equal((await externo(taskPath, { ...patch, csrf: csrfExterno })).status, 404);

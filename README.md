@@ -19,7 +19,7 @@ docker compose --env-file .env.nest exec backend npm run seed:demo
 
 Abra o [dashboard local](http://127.0.0.1:5173). Use **Criar conta** para cadastrar duas pessoas. Uma delas cria o projeto e usa **Membros do projeto** para adicionar a outra pelo código disponível em **Meu código de conta**. Qualquer participante pode criar, editar, atribuir e atualizar tarefas. O dono pode excluí-las.
 
-O seed local também oferece `membro@example.test` e `externo@example.test`, com a senha de `DEMO_PASSWORD`. A segunda conta permite conferir o cenário sem participação.
+O seed local também oferece `membro@example.test` e `externo@example.test`, com a senha de `DEMO_PASSWORD`. A primeira conta é dona do **Portal do cliente** e pode adicionar a segunda pelo código de conta.
 
 - [Swagger local](http://127.0.0.1:5173/api/docs/) e [OpenAPI JSON](http://127.0.0.1:5173/api/openapi.json)
 - [Diagnóstico da conexão com PostgreSQL](http://127.0.0.1:5173/health)
