@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import 'materialize-css/dist/css/materialize.min.css';
+import '@materializecss/materialize/dist/css/materialize.css';
 import './styles/theme.css';
 
 createRoot(document.getElementById('root')).render(

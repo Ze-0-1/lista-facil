@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --brand-primary: #ffffff;
   --brand-secondary: #43054e;
   --brand-secondary-hover: #5a0b68;
@@ -19,10 +20,18 @@
 body { margin: 0; min-width: 320px; background: #fff; color: var(--brand-text); }
 button, input, select { font: inherit; }
 button, a, input, select { min-height: 44px; }
+body input:not([type='checkbox']), body select.browser-default {
+  width: 100%;
+  background: #fff;
+  color: var(--brand-text);
+}
+form label { display: block; margin-top: .75rem; color: var(--brand-text); }
 input::placeholder { color: var(--brand-muted); opacity: 1; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--brand-secondary); outline-offset: 2px; }
 .brand-purple { background: var(--brand-secondary); color: #fff; }
 .brand-purple:hover, .brand-purple:focus { background: var(--brand-secondary-hover); color: #fff; }
+.task-filter[aria-pressed="true"] { background: var(--brand-secondary); color: #fff; }
+button:disabled { opacity: .65; cursor: wait; }
 .sidenav { z-index: 1000; }
 .sidenav li > a { min-height: 48px; display: flex; align-items: center; color: var(--brand-secondary); }
 .modal { border-radius: 16px; }
