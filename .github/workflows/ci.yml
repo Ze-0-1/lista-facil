@@ -17,13 +17,50 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+      - name: Install Cypress
+        run: npx cypress install
       - name: Build
         run: npm run build
       - name: Security audit
         working-directory: .
         run: node .agents/skills/frontend-security-no-secrets/scripts/check-no-secrets.mjs frontend
-      - name: Cypress E2E
-        run: npm run test:e2e
+      - name: Cypress E2E e cobertura
+        run: npm run test:coverage
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate test configuration
+        run: |
+          umask 077
+          node --input-type=module <<'NODE'
+          import { randomBytes } from 'node:crypto';
+          import { writeFileSync } from 'node:fs';
+          const names = ['POSTGRES_PASSWORD', 'JWT_SECRET', 'CSRF_SECRET', 'DEMO_PASSWORD'];
+          const settings = names.map((name) => `${name}=${randomBytes(32).toString('hex')}`);
+          writeFileSync('.env.nest', settings.join('\n') + '\n');
+          NODE
+      - name: Start stack and apply migrations
+        run: docker compose --env-file .env.nest up -d --build --wait --wait-timeout 120
+      - name: Prepare demo data
+        run: docker compose --env-file .env.nest exec -T backend npm run seed:demo
+      - name: Test API with PostgreSQL
+        run: node --env-file=.env.nest --test backend/test/api.test.mjs
+      - name: Install browser test dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx cypress install
+      - name: Test collaboration in the browser
+        working-directory: frontend
+        run: npm run test:integration
+      - name: Stop stack
+        if: always()
+        run: docker compose --env-file .env.nest down

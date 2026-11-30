@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: lista-facil
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.deploy
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"

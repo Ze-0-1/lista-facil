@@ -5,3 +5,7 @@ dist/
 !.env.example
 cypress.env.json
 coverage/
+.nyc_output/
+backend/src/generated/
+frontend/cypress/screenshots/
+frontend/cypress/videos/

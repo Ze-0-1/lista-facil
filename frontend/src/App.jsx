@@ -1,73 +1,109 @@
-import { useEffect, useRef, useState } from 'react';
-import M from 'materialize-css';
+import { useCallback, useEffect, useState } from 'react';
+import { request, write } from './api.js';
+import Dashboard from './Dashboard.jsx';
 
-const initialTasks = [
-  { id: 1, title: 'Revisar fluxo de onboarding', project: 'Portal do cliente', priority: 'Alta', status: 'A fazer', due: 'Hoje', assignee: 'AM', color: '#8A5A00' },
-  { id: 2, title: 'Criar componentes de botão', project: 'Sistema de design', priority: 'Média', status: 'Em andamento', due: 'Amanhã', assignee: 'BC', color: '#315EA8' },
-  { id: 3, title: 'Validar pesquisa com usuários', project: 'Portal do cliente', priority: 'Alta', status: 'Em andamento', due: '28 nov', assignee: 'AM', color: '#8A5A00' },
-  { id: 4, title: 'Documentar API de projetos', project: 'Operação interna', priority: 'Baixa', status: 'Concluída', due: '25 nov', assignee: 'JR', color: '#2D6A38' },
-];
+function Login({ onLogin, expired }) {
+  const [registering, setRegistering] = useState(false);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-const navItems = [
-  ['dashboard', 'Visão geral'], ['folder_open', 'Projetos'], ['check_circle', 'Minhas tarefas'], ['groups', 'Equipe'], ['notifications', 'Notificações'],
-];
-
-function App() {
-  const sidenavRef = useRef(null);
-  const modalRef = useRef(null);
-  const addButtonRef = useRef(null);
-  const sidenavInstance = useRef(null);
-  const modalInstance = useRef(null);
-  const [tasks, setTasks] = useState(initialTasks);
-  const [filter, setFilter] = useState('Todas');
-  const [search, setSearch] = useState('');
-  const [view, setView] = useState('list');
-  const [toast, setToast] = useState('');
-
-  useEffect(() => {
-    if (sidenavRef.current) sidenavInstance.current = M.Sidenav.init(sidenavRef.current, { edge: 'left' });
-    if (modalRef.current) modalInstance.current = M.Modal.init(modalRef.current, { dismissible: true, onCloseEnd: () => addButtonRef.current?.focus() });
-    return () => { sidenavInstance.current?.destroy(); modalInstance.current?.destroy(); };
-  }, []);
-
-  const visibleTasks = tasks.filter((task) => (filter === 'Todas' || task.status === filter) && `${task.title} ${task.project}`.toLowerCase().includes(search.toLowerCase()));
-  const openModal = () => modalInstance.current?.open();
-  const closeModal = () => modalInstance.current?.close();
-  const createTask = (event) => {
+  async function submit(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    setTasks((current) => [{ id: Date.now(), title: data.get('title'), project: data.get('project'), priority: data.get('priority'), status: 'A fazer', due: data.get('due') || 'Sem prazo', assignee: 'NV', color: '#8A5A00' }, ...current]);
-    event.currentTarget.reset(); closeModal(); setToast('Tarefa criada com sucesso.');
-    window.setTimeout(() => setToast(''), 3500);
-  };
-  const moveTask = (id, status) => setTasks((current) => current.map((task) => task.id === id ? { ...task, status } : task));
+    setBusy(true);
+    setError(null);
+    try {
+      onLogin(await write(registering ? '/auth/cadastro' : '/auth/login', 'POST', Object.fromEntries(data)));
+    } catch (failure) {
+      setError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
 
-  return <div className="min-h-screen bg-white">
-    <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[1100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-[#43054E]">Pular para o conteúdo principal</a>
-    <header>
-      <nav className="brand-purple h-auto shadow-none" aria-label="Navegação principal">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <button className="sidenav-trigger lg:hidden min-w-[44px] bg-transparent text-white" data-target="mobile-sidenav" aria-label="Abrir menu de navegação" aria-controls="mobile-sidenav"><span aria-hidden="true" className="text-2xl">☰</span></button>
-          <a href="#main-content" className="flex min-h-[64px] items-center gap-3 text-white no-underline"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-xl font-black text-[#43054E]" aria-hidden="true">N</span><span className="text-xl font-bold tracking-tight">nexo</span></a>
-          <div className="flex items-center gap-2"><button className="min-w-[44px] rounded-full bg-transparent text-white" aria-label="Ver notificações"><span aria-hidden="true">◌</span></button><button className="grid min-h-[44px] min-w-[44px] place-items-center rounded-full border-2 border-white/70 bg-[#E8C9EF] font-bold text-[#43054E]" aria-label="Abrir perfil de Natalia Vieira">NV</button></div>
-        </div>
-      </nav>
-      <ul id="mobile-sidenav" ref={sidenavRef} className="sidenav bg-white" aria-label="Menu móvel"><li className="brand-purple px-5 py-6 text-lg font-bold">nexo</li>{navItems.map(([icon, label]) => <li key={label}><a href={`#${label.toLowerCase().replaceAll(' ', '-')}`} className="sidenav-close gap-3 px-5"><span aria-hidden="true">{icon === 'dashboard' ? '▦' : icon === 'folder_open' ? '□' : icon === 'check_circle' ? '✓' : icon === 'groups' ? '♧' : '○'}</span>{label}</a></li>)}</ul>
-    </header>
-    <div className="mx-auto flex max-w-[1440px]">
-      <aside className="hidden w-64 shrink-0 border-r border-[#E5DCE8] px-5 py-8 lg:block" aria-label="Navegação lateral"><p className="mb-7 px-3 text-xs font-bold uppercase tracking-[.18em] text-[#6D6171]">Workspace</p><nav aria-label="Navegação do workspace"><ul className="space-y-2">{navItems.map(([icon, label], index) => <li key={label}><a href={`#${label.toLowerCase().replaceAll(' ', '-')}`} className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3 no-underline ${index === 0 ? 'bg-[#F8F5F9] font-bold text-[#43054E]' : 'text-[#6D6171] hover:bg-[#F8F5F9] hover:text-[#43054E]'}`}><span aria-hidden="true">{icon === 'dashboard' ? '▦' : icon === 'folder_open' ? '□' : icon === 'check_circle' ? '✓' : icon === 'groups' ? '♧' : '○'}</span>{label}</a></li>)}</ul></nav><div className="mt-12 rounded-2xl bg-[#F8F5F9] p-4"><p className="mb-2 text-sm font-bold text-[#43054E]">Seu espaço está em dia</p><p className="m-0 text-sm leading-6 text-[#6D6171]">Você concluiu 82% das tarefas desta semana.</p><div className="progress mt-4"><div className="determinate" style={{ width: '82%' }} /></div></div></aside>
-      <main id="main-content" className="min-w-0 flex-1 px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
-        <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="mb-2 text-sm font-semibold text-[#6D6171]">Quarta-feira, 29 de novembro</p><h1 className="m-0 text-3xl font-bold tracking-tight text-[#1F1624] sm:text-4xl">Bom dia, Natalia <span aria-hidden="true">✦</span></h1><p className="mt-3 mb-0 text-base text-[#6D6171]">Aqui está o que está acontecendo nos seus projetos.</p></div><button ref={addButtonRef} className="brand-purple btn-large rounded-xl normal-case shadow-none" data-cy="open-modal-btn" onClick={openModal}><span aria-hidden="true">＋</span> Nova tarefa</button></section>
-        <section aria-labelledby="metrics-title" className="mb-9"><h2 id="metrics-title" className="sr-only">Indicadores da equipe</h2><div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">{[['Tarefas em aberto', '24', '↓ 12% vs. semana passada', 'text-[#2D6A38]'], ['Em andamento', '08', '↑ 2 desde ontem', 'text-[#315EA8]'], ['Prazos próximos', '05', 'Nos próximos 7 dias', 'text-[#8A5A00]'], ['Conclusão média', '82%', '↑ 8% este mês', 'text-[#2D6A38]']].map(([label, value, hint, tone]) => <article key={label} className="rounded-2xl border border-[#E5DCE8] bg-white p-4 shadow-[0_8px_24px_rgba(67,5,78,.04)] sm:p-5"><p className="mb-3 text-xs font-bold uppercase tracking-wide text-[#6D6171]">{label}</p><p className="m-0 text-2xl font-bold text-[#1F1624] sm:text-3xl">{value}</p><p className={`mt-2 mb-0 text-xs font-semibold ${tone}`}>{hint}</p></article>)}</div></section>
-        <section className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <div><div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="m-0 text-xl font-bold text-[#1F1624]">Tarefas da equipe</h2><p className="mt-1 mb-0 text-sm text-[#6D6171]">Acompanhe o trabalho em um só lugar.</p></div><div className="flex items-center gap-2"><div className="hidden rounded-xl border border-[#E5DCE8] p-1 sm:flex" role="group" aria-label="Escolher visualização"><button onClick={() => setView('list')} className={`min-h-[36px] rounded-lg px-3 text-sm font-semibold ${view === 'list' ? 'bg-[#F8F5F9] text-[#43054E]' : 'text-[#6D6171]'}`}>Lista</button><button onClick={() => setView('kanban')} className={`min-h-[36px] rounded-lg px-3 text-sm font-semibold ${view === 'kanban' ? 'bg-[#F8F5F9] text-[#43054E]' : 'text-[#6D6171]'}`}>Kanban</button></div><label className="relative block sm:w-60"><span className="sr-only">Pesquisar tarefas</span><span className="pointer-events-none absolute left-3 top-3 text-[#6D6171]" aria-hidden="true">⌕</span><input value={search} onChange={(e) => setSearch(e.target.value)} className="mb-0 h-11 w-full rounded-xl border border-[#E5DCE8] bg-[#F8F5F9] pl-10 pr-3 text-sm focus:border-[#43054E] focus:ring-1 focus:ring-[#43054E]" placeholder="Pesquisar tarefas" /></label></div></div><div className="mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar tarefas por status">{['Todas', 'A fazer', 'Em andamento', 'Concluída'].map((option) => <button key={option} onClick={() => setFilter(option)} className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-semibold ${filter === option ? 'brand-purple' : 'border border-[#E5DCE8] bg-white text-[#6D6171] hover:border-[#43054E] hover:text-[#43054E]'}`}>{option}</button>)}</div>{view === 'kanban' ? <div className="grid gap-4 md:grid-cols-3">{['A fazer', 'Em andamento', 'Concluída'].map((status) => <section key={status} className="min-h-[230px] rounded-2xl bg-[#F8F5F9] p-3" aria-labelledby={`kanban-${status}`}><div className="mb-3 flex items-center justify-between px-2"><h3 id={`kanban-${status}`} className="m-0 text-sm font-bold text-[#43054E]">{status}</h3><span className="rounded-full bg-white px-2 py-1 text-xs font-bold text-[#6D6171]">{visibleTasks.filter((task) => task.status === status).length}</span></div><div className="space-y-3">{visibleTasks.filter((task) => task.status === status).map((task) => <article key={task.id} className="rounded-xl border border-[#E5DCE8] bg-white p-4 shadow-[0_4px_12px_rgba(67,5,78,.04)]"><p className="mb-2 font-semibold text-[#1F1624]">{task.title}</p><p className="mb-3 text-xs text-[#6D6171]">{task.project}</p><div className="flex items-center justify-between gap-2"><span className="text-xs font-bold" style={{ color: task.color }}>{task.priority}</span><label className="sr-only" htmlFor={`kanban-status-${task.id}`}>Mover {task.title}</label><select id={`kanban-status-${task.id}`} value={task.status} onChange={(e) => moveTask(task.id, e.target.value)} className="browser-default h-9 rounded-lg border border-[#E5DCE8] px-2 text-xs text-[#43054E]"><option>A fazer</option><option>Em andamento</option><option>Concluída</option></select></div></article>)}</div></section>)}</div> : <div className="overflow-hidden rounded-2xl border border-[#E5DCE8]"><div className="hidden grid-cols-[minmax(200px,1fr)_140px_110px_90px] gap-4 bg-[#F8F5F9] px-5 py-3 text-xs font-bold uppercase tracking-wide text-[#6D6171] sm:grid"><span>Tarefa</span><span>Status</span><span>Prazo</span><span>Responsável</span></div>{visibleTasks.map((task) => <article key={task.id} className="grid gap-3 border-b border-[#E5DCE8] p-4 last:border-0 sm:grid-cols-[minmax(200px,1fr)_140px_110px_90px] sm:items-center sm:gap-4 sm:px-5"><div><p className="mb-1 font-semibold text-[#1F1624]">{task.title}</p><p className="m-0 text-xs text-[#6D6171]">{task.project} · <span className="font-semibold" style={{ color: task.color }}>{task.priority}</span></p></div><label className="sr-only" htmlFor={`status-${task.id}`}>Status de {task.title}</label><select id={`status-${task.id}`} value={task.status} onChange={(e) => moveTask(task.id, e.target.value)} className="browser-default h-10 rounded-lg border border-[#E5DCE8] px-2 text-sm text-[#43054E]"><option>A fazer</option><option>Em andamento</option><option>Concluída</option></select><span className={`text-sm ${task.due === 'Hoje' ? 'font-bold text-[#8B2F1E]' : 'text-[#6D6171]'}`}>{task.due}</span><span className="flex items-center gap-2 text-sm font-semibold"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#E8C9EF] text-xs text-[#43054E]">{task.assignee}</span><span className="sm:hidden">Responsável</span></span></article>)}</div>}{visibleTasks.length === 0 && <p className="py-10 text-center text-[#6D6171]">Nenhuma tarefa encontrada.</p>}</div>
-          <aside className="space-y-6"><section className="rounded-2xl bg-[#43054E] p-5 text-white"><div className="flex items-start justify-between"><div><p className="mb-2 text-sm text-[#E8C9EF]">Projeto em destaque</p><h2 className="m-0 text-xl font-bold">Portal do cliente</h2></div><span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Em dia</span></div><p className="mt-6 mb-2 text-sm text-[#E8C9EF]">Progresso geral</p><div className="h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-white" style={{ width: '68%' }} /></div><div className="mt-3 flex justify-between text-sm"><span>17 de 25 tarefas</span><strong>68%</strong></div><button className="mt-6 min-h-[44px] w-full rounded-xl border border-white/30 bg-transparent px-4 font-semibold text-white hover:bg-white/10">Ver projeto</button></section><section className="rounded-2xl border border-[#E5DCE8] p-5"><div className="flex items-center justify-between"><h2 className="m-0 text-lg font-bold">Atividade recente</h2><button className="min-h-[44px] bg-transparent px-2 text-sm font-semibold text-[#43054E]">Ver tudo</button></div><ul className="mt-5 space-y-5">{['Bruna concluiu “Wireframes da home”', 'João comentou em “API de projetos”', 'Você recebeu uma nova tarefa'].map((item, index) => <li key={item} className="flex gap-3 text-sm"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#F8F5F9] text-[#43054E]" aria-hidden="true">{index === 0 ? '✓' : index === 1 ? '◌' : '+'}</span><span className="leading-5 text-[#6D6171]">{item}<span className="block text-xs text-[#6D6171]">há {index + 1}h</span></span></li>)}</ul></section></aside>
-        </section>
-      </main>
-    </div>
-    <div ref={modalRef} id="new-task-modal" className="modal max-w-lg" role="dialog" aria-modal="true" aria-labelledby="new-task-title"><form onSubmit={createTask}><div className="modal-content"><div className="mb-6 flex items-start justify-between gap-4"><div><p className="mb-1 text-sm font-semibold text-[#6D6171]">Organize seu trabalho</p><h2 id="new-task-title" className="m-0 text-2xl font-bold text-[#43054E]">Criar nova tarefa</h2></div><button type="button" className="min-h-[44px] min-w-[44px] rounded-full bg-transparent text-xl text-[#43054E]" onClick={closeModal} aria-label="Fechar criação de tarefa">×</button></div><div className="space-y-5"><div><label htmlFor="task-title" style={{ color: '#1F1624' }} className="mb-2 block text-sm font-semibold text-[#1F1624]">Nome da tarefa</label><input id="task-title" name="title" required aria-required="true" className="m-0 w-full rounded-xl border border-[#E5DCE8] px-3" placeholder="Ex.: Revisar apresentação" /></div><div><label htmlFor="task-project" style={{ color: '#1F1624' }} className="mb-2 block text-sm font-semibold text-[#1F1624]">Projeto</label><select id="task-project" name="project" defaultValue="Portal do cliente" className="browser-default m-0 w-full rounded-xl border border-[#E5DCE8] px-3"><option>Portal do cliente</option><option>Sistema de design</option><option>Operação interna</option></select></div><div className="grid gap-5 sm:grid-cols-2"><div><label htmlFor="task-priority" style={{ color: '#1F1624' }} className="mb-2 block text-sm font-semibold text-[#1F1624]">Prioridade</label><select id="task-priority" name="priority" defaultValue="Média" className="browser-default m-0 w-full rounded-xl border border-[#E5DCE8] px-3"><option>Baixa</option><option>Média</option><option>Alta</option></select></div><div><label htmlFor="task-due" style={{ color: '#1F1624' }} className="mb-2 block text-sm font-semibold text-[#1F1624]">Prazo</label><input id="task-due" name="due" type="date" className="m-0 w-full rounded-xl border border-[#E5DCE8] px-3" /></div></div></div></div><div className="modal-footer flex gap-3"><button type="button" onClick={closeModal} style={{ backgroundColor: '#FFFFFF', color: '#43054E' }} className="min-h-[44px] rounded-xl border border-[#E5DCE8] bg-white px-5 font-semibold text-[#43054E]">Cancelar</button><button type="submit" style={{ backgroundColor: '#43054E', color: '#FFFFFF' }} className="brand-purple min-h-[44px] rounded-xl px-5 font-semibold">Criar tarefa</button></div></form></div>
-    {toast && <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 z-[1200] -translate-x-1/2 rounded-xl bg-[#1F1624] px-5 py-3 text-sm font-semibold text-white shadow-lg">{toast}</div>}
-  </div>;
+  return (
+    <main className="mx-auto max-w-md px-4 py-12">
+      <h1 className="mb-4 mt-0 text-3xl font-bold text-[#43054E]">{registering ? 'Criar conta no Lista Fácil' : 'Entrar no Lista Fácil'}</h1>
+      {expired && <p role="status">Sua sessão expirou. Entre novamente para continuar.</p>}
+      <form onSubmit={submit} className="rounded-2xl border border-[#E5DCE8] p-5">
+        {registering && <>
+          <label htmlFor="nome">Nome</label>
+          <input id="nome" name="nome" autoComplete="name" required maxLength={100} />
+        </>}
+        <label htmlFor="email">E-mail</label>
+        <input id="email" name="email" type="email" autoComplete="username" required maxLength={254} />
+        <label htmlFor="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 12 : 1} maxLength={128} />
+        {registering && <p>Use pelo menos 12 caracteres.</p>}
+        {error && <p role="alert" className="mt-2 text-[#8B2F1E]">{error.message}</p>}
+        {error?.campos && Object.entries(error.campos).map(([field, messages]) => (
+          <p key={field} className="text-[#8B2F1E]">{messages.join(' ')}</p>
+        ))}
+        <button type="submit" className="brand-purple rounded-xl px-5 font-semibold" disabled={busy}>
+          {busy ? 'Aguarde…' : registering ? 'Cadastrar' : 'Entrar'}
+        </button>
+        <button type="button" className="ml-2 rounded-xl px-4 text-[#43054E]" disabled={busy} onClick={() => {
+          setRegistering(!registering);
+          setError(null);
+        }}>{registering ? 'Voltar ao login' : 'Criar conta'}</button>
+      </form>
+    </main>
+  );
 }
 
-export default App;
+export default function App() {
+  const [user, setUser] = useState(undefined);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [expired, setExpired] = useState(false);
+  const [warning, setWarning] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const expire = useCallback(() => {
+    setExpired(true);
+    setUser(null);
+  }, []);
+  const logout = useCallback(() => {
+    setDraft(null);
+    setExpired(false);
+    setUser(null);
+  }, []);
+
+  function login(next) {
+    setDraft((current) => current?.usuarioId === next.id ? current : null);
+    setExpired(false);
+    setWarning(false);
+    setUser(next);
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request('/auth/me', { signal: controller.signal }).then(setUser).catch((failure) => {
+      if (controller.signal.aborted) return;
+      if (failure.status === 401) setUser(null);
+      else setError(failure.message);
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  useEffect(() => {
+    if (!user) return;
+    const remaining = Date.parse(user.expiraEm) - Date.now();
+    const notice = setTimeout(() => setWarning(true), Math.max(0, remaining - 60_000));
+    const timeout = setTimeout(expire, Math.max(0, remaining));
+    return () => { clearTimeout(notice); clearTimeout(timeout); };
+  }, [user, expire]);
+
+  if (error) return <main className="p-6">
+    <p role="alert">{error}</p>
+    <button type="button" className="brand-purple rounded-lg px-4" onClick={() => {
+      setError('');
+      setAttempt((current) => current + 1);
+    }}>Tentar novamente</button>
+  </main>;
+  if (user === undefined) return <main className="p-6"><p role="status">Verificando acesso…</p></main>;
+  if (!user) return <Login onLogin={login} expired={expired} />;
+  return <Dashboard
+    user={user} onLogout={logout} onExpired={expire} warning={warning}
+    draft={draft?.usuarioId === user.id ? draft : null} onDraftChange={setDraft}
+  />;
+}

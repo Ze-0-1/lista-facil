@@ -1,0 +1,9 @@
+.git
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/coverage
+**/.nyc_output
+backend/src/generated
+frontend/cypress
