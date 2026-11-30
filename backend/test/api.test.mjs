@@ -44,7 +44,7 @@ async function login(call, email) {
   return csrf;
 }
 
-test('contrato, JWT, CSRF, persistência e isolamento por projeto', async () => {
+test('contrato, JWT, CSRF e persistência no projeto de demonstração', async () => {
   const membro = client();
   const health = await membro('/health');
   assert.equal(health.status, 200);
@@ -89,21 +89,14 @@ test('contrato, JWT, CSRF, persistência e isolamento por projeto', async () => 
   const tarefas = await (await membro(taskList)).json();
   assert.equal(tarefas.find(({ id }) => id === tarefa.id).situacao, 'concluida');
 
-  const externo = client();
-  await login(externo, 'externo@example.test');
-  const externalProjects = await (await externo('/api/projetos')).json();
-  assert.equal(externalProjects.some(({ id }) => id === project.id), false);
-  assert.equal((await externo(taskList)).status, 404);
-  const csrfExterno = await csrfFor(externo);
-  assert.equal((await externo(taskPath, { ...patch, csrf: csrfExterno })).status, 404);
-  assert.equal((await externo(taskList, { ...create, csrf: csrfExterno })).status, 404);
   assert.equal((await membro('/api/auth/logout', { method: 'POST', csrf })).status, 204);
   assert.equal((await membro('/api/projetos')).status, 401);
 });
 
-test('cria duas contas, monta um projeto e colabora em uma tarefa', async () => {
+test('cria duas contas, colabora em uma tarefa e protege o projeto de pessoas de fora', async () => {
   const dono = client();
   const membro = client();
+  const externo = client();
   const outsiderId = randomUUID();
 
   async function register(call, nome) {
@@ -150,6 +143,15 @@ test('cria duas contas, monta um projeto e colabora em uma tarefa', async () => 
   const task = await created.json();
   assert.equal(task.responsavel, colleague.nome);
   const path = `/api/tarefas/${task.id}`;
+
+  await login(externo, 'externo@example.test');
+  const csrfExterno = await csrfFor(externo);
+  const externalProjects = await (await externo('/api/projetos')).json();
+  assert.equal(externalProjects.some(({ id }) => id === project.id), false);
+  assert.equal((await externo(tasks)).status, 404);
+  assert.equal((await externo(path, { method: 'PATCH', csrf: csrfExterno, body: { situacao: 'concluida' } })).status, 404);
+  assert.equal((await externo(tasks, { method: 'POST', csrf: csrfExterno, body: newTask })).status, 404);
+
   assert.equal((await membro(path, { method: 'DELETE', csrf: csrfMembro })).status, 403);
   const edit = { method: 'PATCH', csrf: csrfMembro };
   assert.equal((await membro(path, { ...edit, body: { titulo: null } })).status, 400);
