@@ -164,10 +164,14 @@ describe('Dashboard Nexo conectado ao contrato da API', () => {
     signedIn();
     const project = { id: 'novo', nome: 'Projeto da dupla', papel: 'dono' };
     const teammate = { id: 'conta-da-dupla', nome: 'Colega de teste', papel: 'membro' };
+    const owner = { id: user.id, nome: user.nome, papel: 'dono' };
     const projetoTarefas = '/api/projetos/novo/tarefas';
     const projetoMembros = '/api/projetos/novo/membros';
+    let releaseMembers;
+    const membersReady = new Promise((resolve) => { releaseMembers = resolve; });
     cy.intercept('POST', '/api/projetos', { statusCode: 201, body: project });
     cy.intercept('GET', projetoTarefas, { body: [task] });
+    cy.intercept('GET', projetoMembros, (req) => membersReady.then(() => req.reply([owner])));
     cy.intercept('POST', projetoMembros, { statusCode: 409, body: { message: 'Essa pessoa já participa do projeto.' } });
     cy.visit('/');
     cy.contains('summary', 'Novo projeto').click();
@@ -175,6 +179,9 @@ describe('Dashboard Nexo conectado ao contrato da API', () => {
     cy.contains('button', 'Criar projeto').click();
     cy.get('#projeto').should('have.value', project.id);
     cy.contains('summary', 'Membros do projeto').click();
+    cy.contains('button', 'Adicionar membro').should('be.disabled');
+    cy.then(() => releaseMembers());
+    cy.contains('li', owner.nome).should('contain.text', 'Dono');
     cy.get('#codigo-membro').type(teammate.id);
     cy.contains('button', 'Adicionar membro').click();
     cy.get('#erro-membro').should('contain.text', 'já participa');

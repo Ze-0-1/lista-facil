@@ -197,7 +197,7 @@ function ProjectTasks({ project, userId, onExpired, draft, onDraftChange }) {
           <label htmlFor="codigo-membro">Código da conta do membro</label>
           <input id="codigo-membro" name="usuarioId" required maxLength={36} aria-invalid={!!memberError} aria-describedby={memberError ? 'erro-membro' : undefined} />
           {memberError && <p id="erro-membro" role="alert" className="text-[#8B2F1E]">{memberError}</p>}
-          <button type="submit" disabled={busy} className="brand-purple rounded-lg px-4">Adicionar membro</button>
+          <button type="submit" disabled={busy || tasks === null} className="brand-purple rounded-lg px-4">Adicionar membro</button>
         </form>}
       </details>
       {feedback && <p role="status">{feedback}</p>}
